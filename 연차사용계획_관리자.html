@@ -107,6 +107,7 @@ body{font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',sans-serif;ba
 .dm-val.blue{color:var(--blue)}.dm-val.green{color:var(--green)}.dm-val.amber{color:var(--amber)}.dm-val.red{color:var(--red)}
 .detail-section{font-size:12px;font-weight:600;color:var(--blue);margin-bottom:8px}
 .date-chips{display:flex;flex-wrap:wrap;gap:5px}
+.dchip-rs{opacity:.8;font-size:11px}
 .dchip{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:20px;font-size:12px;border:.5px solid transparent}
 .dchip-full{background:var(--blue);color:#fff}
 .dchip-am{background:var(--blue-bg);color:var(--blue);border-color:var(--blue)}
@@ -589,7 +590,7 @@ function renderTable(rows){
           else if(d.종류==='오전반차'){cls+=' dchip-am';label='오전';}
           else if(d.종류==='오후반차'){cls+=' dchip-pm';label='오후';}
           const date=new Date(d.날짜);
-          return `<span class="${cls}">${date.getMonth()+1}/${date.getDate()}(${DAYS_KR[date.getDay()]}) ${label}</span>`;
+          return `<span class="${cls}">${date.getMonth()+1}/${date.getDate()}(${DAYS_KR[date.getDay()]}) ${label}${d.사유?` <span class="dchip-rs">· ${esc(d.사유)}</span>`:''}</span>`;
         }).join('')
       : '<span class="dchip-none">선택된 날짜 없음</span>';
 
@@ -649,7 +650,7 @@ function openCalPopup(idx){
         else if(d.종류==='오전반차'){cls+=' dchip-am';label='오전반차';}
         else if(d.종류==='오후반차'){cls+=' dchip-pm';label='오후반차';}
         const date=new Date(d.날짜);
-        return `<span class="${cls}">${date.getMonth()+1}월 ${date.getDate()}일(${DAYS_KR[date.getDay()]}) ${label}</span>`;
+        return `<span class="${cls}">${date.getMonth()+1}월 ${date.getDate()}일(${DAYS_KR[date.getDay()]}) ${label}${d.사유?` <span class="dchip-rs">· ${esc(d.사유)}</span>`:''}</span>`;
       }).join('')
     : '<span class="dchip-none">선택된 날짜 없음</span>';
   document.getElementById('calDetailChips').innerHTML=chips;
@@ -735,12 +736,12 @@ function exportExcel(){
   });
 
   // 시트2: 날짜 상세 (오전/오후 구분)
-  const detail=[['기관','이름','소속','날짜','요일','종류','일수']];
+  const detail=[['기관','이름','소속','날짜','요일','종류','일수','사유']];
   rows.forEach(r=>{
     if(!r._submitted)return;
     (r.날짜목록||[]).forEach(d=>{
       const date=new Date(d.날짜);
-      detail.push([r.기관,r.이름,r.소속,d.날짜,DAYS_KR[date.getDay()]+'요일',d.종류,d.일수]);
+      detail.push([r.기관,r.이름,r.소속,d.날짜,DAYS_KR[date.getDay()]+'요일',d.종류,d.일수,d.사유||'']);
     });
   });
 
@@ -764,7 +765,7 @@ function exportExcel(){
 
   // 컬럼 너비 설정
   ws1['!cols']=[{wch:14},{wch:7},{wch:12},{wch:8},{wch:10},{wch:10},{wch:12},{wch:12},{wch:12},{wch:8},{wch:10},{wch:10},{wch:18},{wch:8}];
-  ws2['!cols']=[{wch:14},{wch:7},{wch:12},{wch:12},{wch:6},{wch:10},{wch:6}];
+  ws2['!cols']=[{wch:14},{wch:7},{wch:12},{wch:12},{wch:6},{wch:10},{wch:6},{wch:30}];
   ws3['!cols']=[{wch:7},{wch:14},{wch:12},{wch:10},{wch:10},{wch:12},{wch:12},{wch:12},{wch:10},{wch:6},{wch:10},{wch:10}];
 
   XLSX.utils.book_append_sheet(wb,ws1,'연차계획요약');
@@ -778,6 +779,7 @@ function exportExcel(){
 }
 
 // ── 유틸 ──
+const esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 // ── 데이터 초기화 ──
 function openResetModal(){
