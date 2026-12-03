@@ -381,7 +381,8 @@ function goTo(n){
   if(n===2&&!S.teacher){toast('교사를 선택해주세요.');return;}
   if(n===3)buildResult();
   [1,2,3,4].forEach(i=>document.getElementById('v'+i).classList.toggle('active',i===n));
-  document.getElementById('ovCard').style.display=(n===1||n===4)?'':'none';
+  document.getElementById('ovCard').style.display=(n===3)?'none':'';
+  if(n===2&&typeof ovRender==='function'){OV.y=S.cy;OV.m=S.cm;ovRender();}
   [1,2,3].forEach(i=>{
     document.getElementById('sd'+i).className='sd'+(i===n?' active':i<n?' done':'');
     document.getElementById('sl'+i).className='sl'+(i===n?' active':'');
@@ -460,6 +461,7 @@ function chMonth(d){
   if(S.cm>11){S.cm=0;S.cy++;}
   if(S.cm<0){S.cm=11;S.cy--;}
   renderCal();
+  OV.y=S.cy;OV.m=S.cm;ovRender();
 }
 
 function renderCal(){
