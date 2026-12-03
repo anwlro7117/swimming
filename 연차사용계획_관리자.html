@@ -108,6 +108,11 @@ body{font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',sans-serif;ba
 .detail-section{font-size:12px;font-weight:600;color:var(--blue);margin-bottom:8px}
 .date-chips{display:flex;flex-wrap:wrap;gap:5px}
 .dchip-rs{opacity:.8;font-size:11px}
+.rs-cell{font-size:11px;color:var(--text2);max-width:220px;line-height:1.5}
+.rs-cell b{color:var(--text);font-weight:600;margin-right:3px}
+.rs-tbl{width:100%;border-collapse:collapse;font-size:12px;margin-top:10px;background:var(--surface)}
+.rs-tbl th{text-align:left;font-size:11px;color:var(--text2);padding:5px 8px;border-bottom:.5px solid var(--border2)}
+.rs-tbl td{padding:5px 8px;border-bottom:.5px solid var(--border)}
 .dchip{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:20px;font-size:12px;border:.5px solid transparent}
 .dchip-full{background:var(--blue);color:#fff}
 .dchip-am{background:var(--blue-bg);color:var(--blue);border-color:var(--blue)}
@@ -250,6 +255,7 @@ body{font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',sans-serif;ba
           <th onclick="sortBy('권장사용일수')">권장 <span class="sa" id="sa_권장사용일수">↕</span></th>
           <th onclick="sortBy('계획사용일수')">계획 <span class="sa" id="sa_계획사용일수">↕</span></th>
           <th>달성률</th>
+          <th>사유</th>
           <th onclick="sortBy('제출일시')">제출일시 <span class="sa" id="sa_제출일시">↕</span></th>
           <th>달력</th>
         </tr>
@@ -561,6 +567,8 @@ function renderTable(rows){
       dtStr+=`<br><span style="font-size:10px;color:var(--blue)">수정 ${m.getMonth()+1}/${m.getDate()} ${m.getHours()}:${String(m.getMinutes()).padStart(2,'0')}</span>`;
     }
 
+    const rsList=(r.날짜목록||[]).filter(d=>(d.사유||'').trim());
+    const rsCell=rsList.length?rsList.map(d=>{const dd=new Date(d.날짜);return `<div><b>${dd.getMonth()+1}/${dd.getDate()} ${(d.종류||'').replace('반차','')}</b> ${esc(d.사유)}</div>`;}).join(''):'<span style="color:var(--text3)">-</span>';
     tr.innerHTML=`
       <td><span class="bdg bdg-blue">${r.기관==='무지개어린이집'?'무지개':'우리무지개'}</span></td>
       <td style="font-weight:500;cursor:pointer" onclick="toggleDetail(${idx})">${r.이름} <span style="font-size:10px;color:var(--text3)" id="arr_${idx}">▾</span></td>
@@ -575,6 +583,7 @@ function renderTable(rows){
           <span style="font-size:10px;color:var(--text3)">${Math.round(pct)}%</span>
         </div>
       </td>
+      <td class="rs-cell">${rsCell}</td>
       <td style="font-size:12px;color:var(--text2)">${dtStr}</td>
       <td><button class="btn" style="height:26px;padding:0 10px;font-size:11px" onclick="openCalPopup(${idx})">달력</button></td>`;
     tbody.appendChild(tr);
@@ -603,7 +612,7 @@ function renderTable(rows){
     const cntAm=dates.filter(d=>d.종류==='오전반차').length;
     const cntPm=dates.filter(d=>d.종류==='오후반차').length;
 
-    detailTr.innerHTML=`<td colspan="10">
+    detailTr.innerHTML=`<td colspan="11">
       <div class="detail-inner">
         <div class="detail-top">
           <div class="detail-metric"><div class="dm-label">부여연차</div><div class="dm-val blue">${r.부여연차}일</div></div>
@@ -615,6 +624,9 @@ function renderTable(rows){
         </div>
         <div class="detail-section">📅 ${r.이름} 선생님 선택 날짜 (${dates.length}건, ${used}일)</div>
         <div class="date-chips">${chips}</div>
+        <table class="rs-tbl"><thead><tr><th>날짜</th><th>종류</th><th>일수</th><th>사유</th></tr></thead><tbody>${
+          dates.length?dates.map(d=>{const dd=new Date(d.날짜);return `<tr><td>${dd.getMonth()+1}/${dd.getDate()}(${DAYS_KR[dd.getDay()]})</td><td>${d.종류}</td><td>${d.일수}</td><td>${d.사유?esc(d.사유):'<span style="color:var(--text3)">-</span>'}</td></tr>`;}).join(''):'<tr><td colspan="4" style="color:var(--text3)">선택된 날짜 없음</td></tr>'
+        }</tbody></table>
       </div>
     </td>`;
     tbody.appendChild(detailTr);
