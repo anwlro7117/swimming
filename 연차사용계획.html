@@ -179,6 +179,7 @@ body{font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',sans-serif;ba
           <div class="im"><div class="il">이번 회차 권장</div><div class="iv" id="iTarget">-</div></div>
         </div>
       </div>
+      <div id="editBanner" style="display:none;margin-top:10px;font-size:12px;background:var(--blue-bg,#eaf2ff);color:var(--blue);border-radius:6px;padding:8px 10px"></div>
       <div class="btn-row"><button class="btn pri" onclick="goTo(2)">날짜 선택 →</button></div>
     </div>
   </div>
@@ -247,7 +248,7 @@ body{font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',sans-serif;ba
       </div>
       <div class="btn-row">
         <button class="btn" onclick="goTo(2)">← 수정</button>
-        <button class="btn suc" onclick="submitPlan()">✓ 제출하기</button>
+        <button class="btn suc" id="btnSubmit" onclick="submitPlan()">✓ 제출하기</button>
       </div>
     </div>
   </div>
@@ -348,7 +349,8 @@ function goTo(n){
 
 function onInstChange(){
   S.inst=document.getElementById('selInst').value;
-  S.teacher=null;
+  S.teacher=null;S.prev=null;S.sel={};S.reasons={};
+  document.getElementById('editBanner').style.display='none';setSubmitLabel();
   const sel=document.getElementById('selTeacher');
   sel.innerHTML='<option value="">교사를 선택하세요</option>';
   document.getElementById('infoBox').style.display='none';
@@ -362,10 +364,12 @@ function onInstChange(){
 
 function onTeacherChange(){
   const name=document.getElementById('selTeacher').value;
+  document.getElementById('editBanner').style.display='none';setSubmitLabel();
   if(!name){document.getElementById('infoBox').style.display='none';return;}
   const t=(ROSTER[S.inst]||[]).find(x=>x.name===name);
   if(!t)return;
-  S.teacher=t;
+  S.teacher=t;S.sel={};S.reasons={};S.prev=null;
+  loadPrev(S.inst,t.name);
   const eff=t.effMar;
   const periodStr='12월 ~ 2월';
   document.getElementById('iDept').textContent=`${t.dept} · ${t.role}`;
@@ -379,6 +383,27 @@ function onTeacherChange(){
   document.getElementById('pTarget').textContent=`권장: ${eff}일`;
   document.getElementById('pMax').textContent=`선택가능: ${Math.max(t.remain,t.effMar+2)}일`;
 }
+
+// 이미 제출한 기록 불러오기 → 수정
+async function loadPrev(inst,name){
+  if(!db)return;
+  try{
+    const snap=await db.ref(`연차계획_dec/${inst}_${name}_${SEASON}`).get();
+    if(!snap.exists())return;
+    if(!S.teacher||S.teacher.name!==name||S.inst!==inst)return;
+    const p=snap.val();S.prev=p;S.sel={};S.reasons={};
+    (p.날짜목록||[]).forEach(d=>{
+      const v=S.sel[d.날짜]||(S.sel[d.날짜]={});
+      if(d.종류==='종일')v.full=true;else if(d.종류==='오전반차')v.am=true;else if(d.종류==='오후반차')v.pm=true;
+      if(d.사유)S.reasons[`${d.날짜}|${d.종류}`]=d.사유;
+    });
+    const dt=new Date(p.수정일시||p.제출일시).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'});
+    const b=document.getElementById('editBanner');
+    b.innerHTML=`📝 이미 제출한 기록이 있어요 (${dt}, ${p.계획사용일수}일). 불러왔으니 날짜·사유를 고친 뒤 다시 제출하면 <b>수정</b>됩니다.`;
+    b.style.display='block';setSubmitLabel();
+  }catch(e){console.warn('이전 기록 불러오기 실패',e);}
+}
+function setSubmitLabel(){const btn=document.getElementById('btnSubmit');if(btn)btn.textContent=S.prev?'✓ 수정 저장':'✓ 제출하기';}
 
 function setMode(m){
   S.mode=m;
@@ -538,11 +563,13 @@ async function submitPlan(){
     if(sv.full)items.push({날짜:k,종류:'종일',일수:1.0,사유:rs('종일')});
     else{if(sv.am)items.push({날짜:k,종류:'오전반차',일수:0.5,사유:rs('오전반차')});if(sv.pm)items.push({날짜:k,종류:'오후반차',일수:0.5,사유:rs('오후반차')});}
   });
-  const payload={기관:S.inst,이름:t.name,소속:t.dept,직위:t.role,조사회차:SEASON_CFG.label,부여연차:t.total,잔여연차:t.remain,권장사용일수:eff,계획사용일수:used,제출일시:new Date().toISOString(),날짜목록:items};
+  const payload={기관:S.inst,이름:t.name,소속:t.dept,직위:t.role,조사회차:SEASON_CFG.label,부여연차:t.total,잔여연차:t.remain,권장사용일수:eff,계획사용일수:used,제출일시:(S.prev&&S.prev.제출일시)||new Date().toISOString(),날짜목록:items};
+  if(S.prev)payload.수정일시=new Date().toISOString();
+  const isEdit=!!S.prev;
   const showDone=()=>{
     document.getElementById('savedDot').style.display='inline-block';
-    document.getElementById('doneTitle').textContent=`${t.name} 선생님, 제출 완료!`;
-    document.getElementById('doneSub').innerHTML=`<b>${S.inst}</b> · ${SEASON_CFG.label}<br>계획 사용 <b>${used.toFixed(1)}일</b> (잔여 ${t.remain}일 중)<br><br>연차 사용 계획이 성공적으로 저장되었습니다.`;
+    document.getElementById('doneTitle').textContent=`${t.name} 선생님, ${isEdit?'수정':'제출'} 완료!`;
+    document.getElementById('doneSub').innerHTML=`<b>${S.inst}</b> · ${SEASON_CFG.label}<br>계획 사용 <b>${used.toFixed(1)}일</b> (잔여 ${t.remain}일 중)<br><br>연차 사용 계획이 성공적으로 ${isEdit?'수정':'저장'}되었습니다.<br><span style="font-size:12px;color:var(--text3)">다시 고치려면 같은 이름을 선택하면 됩니다.</span>`;
     goTo(4);[1,2,3].forEach(i=>document.getElementById('sd'+i).className='sd done');
   };
   if(!db){console.log('저장(미설정):',payload);showDone();return;}
@@ -552,6 +579,7 @@ async function submitPlan(){
 
 function resetAll(){
   S={inst:'',teacher:null,sel:{},reasons:{},cy:2026,cm:11,mode:'full'};
+  document.getElementById('editBanner').style.display='none';setSubmitLabel();
   document.getElementById('selInst').value='';
   document.getElementById('selTeacher').innerHTML='<option value="">먼저 기관을 선택하세요</option>';
   document.getElementById('selTeacher').disabled=true;

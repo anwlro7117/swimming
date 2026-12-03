@@ -556,6 +556,10 @@ function renderTable(rows){
       const d=new Date(r.제출일시);
       dtStr=`${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;
     }
+    if(r.수정일시){
+      const m=new Date(r.수정일시);
+      dtStr+=`<br><span style="font-size:10px;color:var(--blue)">수정 ${m.getMonth()+1}/${m.getDate()} ${m.getHours()}:${String(m.getMinutes()).padStart(2,'0')}</span>`;
+    }
 
     tr.innerHTML=`
       <td><span class="bdg bdg-blue">${r.기관==='무지개어린이집'?'무지개':'우리무지개'}</span></td>
@@ -711,11 +715,11 @@ function exportExcel(){
 
   // 시트1: 요약 (계획사용일, 권장사용일수, 계획 후 잔여 포함)
   const summary=[
-    ['기관','이름','소속','직위','부여연차(일)','잔여연차(일)','권장사용일수(일)','계획사용일수(일)','계획후잔여(일)','종일(건)','오전반차(건)','오후반차(건)','제출일시','비고']
+    ['기관','이름','소속','직위','부여연차(일)','잔여연차(일)','권장사용일수(일)','계획사용일수(일)','계획후잔여(일)','종일(건)','오전반차(건)','오후반차(건)','제출일시','수정일시','비고']
   ];
   rows.forEach(r=>{
     if(!r._submitted){
-      summary.push([r.기관,r.이름,r.소속,r.직위,r.부여연차,r.잔여연차,r.권장사용일수,'-',r.잔여연차,'-','-','-','-','미제출']);
+      summary.push([r.기관,r.이름,r.소속,r.직위,r.부여연차,r.잔여연차,r.권장사용일수,'-',r.잔여연차,'-','-','-','-','-','미제출']);
       return;
     }
     const used=r.계획사용일수||0;
@@ -731,7 +735,7 @@ function exportExcel(){
       r.부여연차,r.잔여연차,r.권장사용일수,
       used, afterRemain,
       cntFull,cntAm,cntPm,
-      dt, note
+      dt, r.수정일시?new Date(r.수정일시).toLocaleString('ko-KR'):'-', note
     ]);
   });
 
@@ -764,7 +768,7 @@ function exportExcel(){
   const ws3=XLSX.utils.aoa_to_sheet(pivot);
 
   // 컬럼 너비 설정
-  ws1['!cols']=[{wch:14},{wch:7},{wch:12},{wch:8},{wch:10},{wch:10},{wch:12},{wch:12},{wch:12},{wch:8},{wch:10},{wch:10},{wch:18},{wch:8}];
+  ws1['!cols']=[{wch:14},{wch:7},{wch:12},{wch:8},{wch:10},{wch:10},{wch:12},{wch:12},{wch:12},{wch:8},{wch:10},{wch:10},{wch:18},{wch:18},{wch:8}];
   ws2['!cols']=[{wch:14},{wch:7},{wch:12},{wch:12},{wch:6},{wch:10},{wch:6},{wch:30}];
   ws3['!cols']=[{wch:7},{wch:14},{wch:12},{wch:10},{wch:10},{wch:12},{wch:12},{wch:12},{wch:10},{wch:6},{wch:10},{wch:10}];
 
