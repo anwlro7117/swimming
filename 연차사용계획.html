@@ -35,6 +35,27 @@ body{font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',sans-serif;ba
 .sv{display:none}.sv.active{display:block}
 .card{background:var(--surface);border:.5px solid var(--border);border-radius:var(--r);padding:20px;margin-bottom:12px}
 .ctitle{font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px}
+.ov-tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.ov-tab{border:.5px solid var(--border2);background:transparent;border-radius:20px;padding:5px 12px;font-size:12px;cursor:pointer;color:var(--text2)}
+.ov-tab.on{background:var(--text);color:#fff;border-color:var(--text)}
+.ov-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.ov-c{min-height:78px;border:.5px solid var(--border);border-radius:var(--rs);padding:3px;cursor:pointer;overflow:hidden;background:var(--surface)}
+.ov-c.dis{background:var(--surface2);opacity:.45;cursor:default}
+.ov-c.wk{background:var(--surface2)}
+.ov-c.today{border-color:var(--blue);border-width:1.5px}
+.ov-c.pick{outline:2px solid var(--blue)}
+.ov-d{font-size:11px;font-weight:600;color:var(--text2);display:flex;justify-content:space-between;align-items:center}
+.ov-cnt{font-size:9px;background:var(--text);color:#fff;border-radius:10px;padding:0 5px}
+.ov-n{font-size:10px;line-height:1.35;border-radius:3px;padding:0 3px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ov-mj{background:var(--blue-bg);color:var(--blue-dk)}
+.ov-wr{background:var(--purple-bg);color:var(--purple)}
+.ov-more{font-size:9px;color:var(--text3);margin-top:1px}
+.ov-leg{display:flex;gap:12px;font-size:11px;color:var(--text2);margin:8px 0 0;flex-wrap:wrap}
+.ov-leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.ov-det{margin-top:12px;border-top:.5px solid var(--border);padding-top:10px;font-size:13px}
+.ov-row{display:flex;gap:8px;align-items:center;padding:4px 0;border-bottom:.5px dashed var(--border)}
+.ov-row:last-child{border-bottom:none}
+@media(max-width:520px){.ov-c{min-height:62px}.ov-n{font-size:9px}}
 /* Season */
 .season-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
 .season-btn{border:.5px solid var(--border2);border-radius:var(--rs);padding:14px;cursor:pointer;background:transparent;text-align:left;transition:all .15s}
@@ -182,6 +203,27 @@ body{font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',sans-serif;ba
       <div id="editBanner" style="display:none;margin-top:10px;font-size:12px;background:var(--blue-bg,#eaf2ff);color:var(--blue);border-radius:6px;padding:8px 10px"></div>
       <div class="btn-row"><button class="btn pri" onclick="goTo(2)">날짜 선택 →</button></div>
     </div>
+  </div>
+
+  <!-- 휴가 사용 현황 (두 기관) -->
+  <div class="card" id="ovCard">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div class="ctitle" style="margin-bottom:0">📅 휴가 사용 현황 (무지개 · 우리무지개)</div>
+      <div style="font-size:11px;color:var(--text3)" id="ovSum"></div>
+    </div>
+    <div class="ov-tabs">
+      <button class="ov-tab on" data-f="all" onclick="ovFilter('all')">전체</button>
+      <button class="ov-tab" data-f="무지개어린이집" onclick="ovFilter('무지개어린이집')">무지개</button>
+      <button class="ov-tab" data-f="우리무지개어린이집" onclick="ovFilter('우리무지개어린이집')">우리무지개</button>
+    </div>
+    <div class="cal-hdr">
+      <button class="cal-nav" onclick="ovMonth(-1)">‹</button>
+      <div class="cal-title" id="ovTitle"></div>
+      <button class="cal-nav" onclick="ovMonth(1)">›</button>
+    </div>
+    <div class="ov-grid" id="ovGrid"></div>
+    <div class="ov-leg"><span><i style="background:var(--blue-bg);border:1px solid var(--blue)"></i>무지개</span><span><i style="background:var(--purple-bg);border:1px solid var(--purple)"></i>우리무지개</span><span>이름 옆: 종일 / 오전 / 오후</span></div>
+    <div class="ov-det" id="ovDet"><span style="color:var(--text3);font-size:12px">날짜를 누르면 그날 휴가 인원이 보여요.</span></div>
   </div>
 
   <!-- STEP 2 -->
@@ -339,6 +381,7 @@ function goTo(n){
   if(n===2&&!S.teacher){toast('교사를 선택해주세요.');return;}
   if(n===3)buildResult();
   [1,2,3,4].forEach(i=>document.getElementById('v'+i).classList.toggle('active',i===n));
+  document.getElementById('ovCard').style.display=(n===1||n===4)?'':'none';
   [1,2,3].forEach(i=>{
     document.getElementById('sd'+i).className='sd'+(i===n?' active':i<n?' done':'');
     document.getElementById('sl'+i).className='sl'+(i===n?' active':'');
@@ -588,12 +631,87 @@ function resetAll(){
   setMode('full');goTo(1);
 }
 
+
+// ── 휴가 사용 현황 캘린더 (두 기관 전체) ──
+const OV={y:2026,m:11,f:'all',data:{},pick:null};
+const OV_SHORT={'무지개어린이집':'무지개','우리무지개어린이집':'우리무지개'};
+const OV_T={'종일':'종일','오전반차':'오전','오후반차':'오후'};
+function ovInit(){
+  ovRender();
+  if(!db){document.getElementById('ovSum').textContent='Firebase 미연결';return;}
+  db.ref('연차계획_dec').on('value',snap=>{
+    const raw=snap.val()||{};const by={};let n=0;
+    Object.values(raw).forEach(r=>{
+      if(!r||!r.이름)return;n++;
+      (r.날짜목록||[]).forEach(d=>{
+        (by[d.날짜]=by[d.날짜]||[]).push({inst:r.기관,name:r.이름,type:d.종류});
+      });
+    });
+    const ord={'종일':0,'오전반차':1,'오후반차':2};
+    Object.values(by).forEach(a=>a.sort((x,y)=>(x.inst>y.inst?1:x.inst<y.inst?-1:0)||ord[x.type]-ord[y.type]||x.name.localeCompare(y.name,'ko')));
+    OV.data=by;
+    document.getElementById('ovSum').textContent=`제출 ${n}명`;
+    ovRender();if(OV.pick)ovPick(OV.pick);
+  },e=>{document.getElementById('ovSum').textContent='불러오기 실패';console.warn(e);});
+}
+function ovList(key){return (OV.data[key]||[]).filter(x=>OV.f==='all'||x.inst===OV.f);}
+function ovFilter(f){
+  OV.f=f;document.querySelectorAll('.ov-tab').forEach(b=>b.classList.toggle('on',b.dataset.f===f));
+  ovRender();if(OV.pick)ovPick(OV.pick);
+}
+function ovMonth(d){
+  OV.m+=d;if(OV.m>11){OV.m=0;OV.y++;}if(OV.m<0){OV.m=11;OV.y--;}ovRender();
+}
+function ovRender(){
+  const{y,m}=OV,cfg=SEASON_CFG;
+  document.getElementById('ovTitle').textContent=`${y}년 ${MON_KR[m]}`;
+  const g=document.getElementById('ovGrid');g.innerHTML='';
+  DAYS_KR.forEach((d,i)=>{const e=document.createElement('div');e.className='cdow'+(i===0?' sun':i===6?' sat':'');e.textContent=d;g.appendChild(e);});
+  const first=new Date(y,m,1),dow=first.getDay(),dim=new Date(y,m+1,0).getDate();
+  const today=new Date();today.setHours(0,0,0,0);
+  for(let i=0;i<dow;i++){const e=document.createElement('div');g.appendChild(e);}
+  const MAX=3;
+  for(let d=1;d<=dim;d++){
+    const date=new Date(y,m,d),key=fmtDate(date),dw=date.getDay();
+    const out=date<cfg.start||date>cfg.end;
+    const list=ovList(key);
+    const el=document.createElement('div');
+    el.className='ov-c'+(out?' dis':(dw===0||dw===6)?' wk':'')+(date.getTime()===today.getTime()?' today':'')+(OV.pick===key?' pick':'');
+    let h=`<div class="ov-d"><span style="${dw===0?'color:var(--red)':dw===6?'color:var(--blue)':''}">${d}</span>${list.length?`<span class="ov-cnt">${list.length}</span>`:''}</div>`;
+    list.slice(0,MAX).forEach(x=>{h+=`<div class="ov-n ${x.inst==='무지개어린이집'?'ov-mj':'ov-wr'}">${x.name} ${OV_T[x.type]||''}</div>`;});
+    if(list.length>MAX)h+=`<div class="ov-more">+${list.length-MAX}명</div>`;
+    el.innerHTML=h;
+    if(!out)el.onclick=()=>ovPick(key);
+    g.appendChild(el);
+  }
+}
+function ovPick(key){
+  OV.pick=key;
+  document.querySelectorAll('.ov-c.pick').forEach(e=>e.classList.remove('pick'));
+  const d=parseDate(key);
+  if(d.getFullYear()===OV.y&&d.getMonth()===OV.m)ovRender();
+  const list=ovList(key);
+  const box=document.getElementById('ovDet');
+  let h=`<div style="font-weight:600;margin-bottom:6px">${d.getMonth()+1}월 ${d.getDate()}일 (${DAYS_KR[d.getDay()]}) · ${list.length}명</div>`;
+  if(!list.length)h+='<div style="color:var(--text3);font-size:12px">휴가 인원 없음</div>';
+  ['무지개어린이집','우리무지개어린이집'].forEach(inst=>{
+    const a=list.filter(x=>x.inst===inst);if(!a.length)return;
+    h+=`<div style="font-size:11px;color:var(--text2);margin:6px 0 2px">${OV_SHORT[inst]} ${a.length}명</div>`;
+    a.forEach(x=>{
+      const cls=x.type==='종일'?'bg-full':x.type==='오전반차'?'bg-am':'bg-pm';
+      h+=`<div class="ov-row"><span class="badge ${cls}">${x.type}</span><span>${x.name}</span></div>`;
+    });
+  });
+  box.innerHTML=h;
+}
+
 function parseDate(s){const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);}
 function fmtDate(d){return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
 function fmtDateKr(d){return`${d.getMonth()+1}월 ${d.getDate()}일`;}
 function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2500);}
 
 renderCal();
+ovInit();
 </script>
 </body>
 </html>
