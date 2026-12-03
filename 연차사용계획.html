@@ -168,7 +168,7 @@ body{font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',sans-serif;ba
       <div class="info-box" id="infoBox">
         <div class="ig3">
           <div class="im"><div class="il">소속 / 직위</div><div class="iv sm" id="iDept">-</div></div>
-          <div class="im"><div class="il">연차 시작일</div><div class="iv sm" id="iStart">-</div></div>
+          <div class="im"><div class="il">연차 종료일</div><div class="iv sm" id="iStart">-</div></div>
           <div class="im"><div class="il">부여 / 잔여</div><div class="iv sm" id="iTotal">-</div></div>
         </div>
         <div class="ig2">
@@ -269,72 +269,66 @@ const firebaseConfig={apiKey:"AIzaSyDojXJ_9pOnla8uG240APwo3Ik9gBddMw4",authDomai
 let db=null;
 try{firebase.initializeApp(firebaseConfig);db=firebase.database();}catch(e){console.warn('Firebase:',e.message);}
 
-// 교직원 데이터 (effMar: 3월조사 권장, effSep: 9월조사 권장)
+// 교직원 데이터 (2026.12.3 기준, effMar: 이번 회차(12~2월) 권장사용일수)
 const ROSTER={
   "무지개어린이집": [
-    {name:"강수민",dept:"치료팀",role:"치료사",hire:"2025-03-17",total:15,remain:15.0,effMar:7.5},
-    {name:"마미선",dept:"종일보육팀",role:"보조교사",hire:"2026-03-01",total:11,remain:11.0,effMar:5.5},
-    {name:"박정민",dept:"방과후보육팀",role:"담임교사",hire:"2025-03-01",total:15,remain:14.0,effMar:6.5},
-    {name:"서명화",dept:"종일보육팀",role:"담임교사",hire:"2008-05-01",total:25,remain:4.0,effMar:11.5},
-    {name:"서홍련",dept:"치료팀",role:"치료사",hire:"2009-06-01",total:28,remain:0.0,effMar:5.5},
-    {name:"양정임",dept:"운영지원팀",role:"운전원",hire:"2022-03-01",total:16,remain:16.0,effMar:8.0},
-    {name:"우지선",dept:"종일보육팀",role:"담임교사",hire:"2026-03-01",total:14,remain:14.0,effMar:7.0},
-    {name:"이승원",dept:"방과후보육팀",role:"담임교사",hire:"2024-03-01",total:16,remain:16.0,effMar:8.0},
-    {name:"이왕성",dept:"종일보육팀",role:"담임교사",hire:"2023-08-16",total:16.5,remain:2.5,effMar:3.5},
-    {name:"임민주",dept:"방과후보육팀",role:"담임교사",hire:"2022-03-01",total:16,remain:15.0,effMar:7.0},
-    {name:"전채민",dept:"운영지원팀",role:"조리사",hire:"2024-07-01",total:14,remain:1.0,effMar:3.5},
-    {name:"정선윤",dept:"종일보육팀",role:"담임교사",hire:"2026-03-01",total:16,remain:15.0,effMar:7.0},
-    {name:"정소윤",dept:"치료팀",role:"치료사",hire:"2018-05-01",total:20,remain:0.0,effMar:6.0},
-    {name:"정아영",dept:"종일보육팀",role:"보조교사",hire:"2026-03-01",total:16,remain:16.0,effMar:8.0},
-    {name:"채준범",dept:"종일보육팀",role:"담임교사",hire:"2011-03-01",total:22,remain:22.0,effMar:11.0},
-    {name:"황경하",dept:"방과후보육팀",role:"담임교사",hire:"2025-03-01",total:15,remain:13.5,effMar:6.0},
+    {name:"강수민",dept:"치료팀",role:"치료사",hire:"2025-03-17",cycleEnd:"2027-03-16",total:15,remain:4.5,effMar:4.0},
+    {name:"권다민",dept:"운영지원팀",role:"보조교사",hire:"2026-10-01",cycleEnd:"2027-09-30",total:11,remain:11.0,effMar:3.5},
+    {name:"길민경",dept:"종일보육팀",role:"교사",hire:"2026-09-09",cycleEnd:"2027-09-08",total:11,remain:11.0,effMar:3.5},
+    {name:"박정민",dept:"종일보육팀",role:"담임교사",hire:"2025-03-01",cycleEnd:"2027-02-28",total:15,remain:5.0,effMar:5.0},
+    {name:"서명화",dept:"종일보육팀",role:"담임교사",hire:"2008-05-01",cycleEnd:"2027-04-30",total:24,remain:15.0,effMar:9.0},
+    {name:"서홍련",dept:"치료팀",role:"치료사",hire:"2009-06-01",cycleEnd:"2027-05-31",total:18.5,remain:9.5,effMar:4.5},
+    {name:"우지선",dept:"종일보육팀",role:"담임교사",hire:"2026-03-01",cycleEnd:"2027-02-28",total:15,remain:6.0,effMar:6.0},
+    {name:"이승원",dept:"방과후보육팀",role:"담임교사",hire:"2024-03-01",cycleEnd:"2027-02-28",total:16,remain:8.0,effMar:8.0},
+    {name:"이왕성",dept:"종일보육팀",role:"담임교사",hire:"2023-08-16",cycleEnd:"2027-08-15",total:16,remain:12.0,effMar:4.0},
+    {name:"임민주",dept:"방과후보육팀",role:"담임교사",hire:"2022-03-01",cycleEnd:"2027-02-28",total:18.5,remain:6.0,effMar:6.0},
+    {name:"정선윤",dept:"종일보육팀",role:"담임교사",hire:"2026-03-01",cycleEnd:"2027-02-28",total:17,remain:4.0,effMar:4.0},
+    {name:"정소윤",dept:"치료팀",role:"치료사",hire:"2018-05-01",cycleEnd:"2027-04-30",total:19,remain:7.5,effMar:4.5},
+    {name:"정아영",dept:"종일보육팀",role:"보조교사",hire:"2026-03-01",cycleEnd:"2027-02-28",total:16,remain:6.0,effMar:6.0},
+    {name:"채준범",dept:"종일보육팀",role:"담임교사",hire:"2011-03-01",cycleEnd:"2027-02-28",total:23,remain:7.0,effMar:7.0},
+    {name:"황경하",dept:"방과후보육팀",role:"담임교사",hire:"2025-03-01",cycleEnd:"2027-02-28",total:15,remain:6.5,effMar:6.5},
   ],
   "우리무지개어린이집": [
-    {name:"강수지",dept:"종일보육팀",role:"담임교사",hire:"2021-02-01",total:17,remain:15.5,effMar:8.5},
-    {name:"권다애",dept:"치료팀",role:"치료사",hire:"2020-03-05",total:17,remain:15.5,effMar:7.0},
-    {name:"김보라",dept:"종일보육팀",role:"담임교사",hire:"2025-03-01",total:15,remain:15.0,effMar:7.5},
-    {name:"김용석",dept:"경영진",role:"대표",hire:"2020-09-01",total:21,remain:0.0,effMar:0.0},
-    {name:"김태은",dept:"운영지원팀",role:"조리사",hire:"2025-03-25",total:15,remain:14.0,effMar:6.5},
-    {name:"김하민",dept:"종일보육팀",role:"담임교사",hire:"2026-03-01",total:13,remain:13.0,effMar:6.5},
-    {name:"마호진",dept:"방과후보육팀",role:"담임교사",hire:"2020-03-01",total:16.5,remain:16.5,effMar:8.5},
-    {name:"모정아",dept:"종일보육팀",role:"담임교사",hire:"2023-03-01",total:14.5,remain:12.5,effMar:5.5},
-    {name:"박규리",dept:"치료팀",role:"치료사",hire:"2024-08-01",total:15,remain:8.0,effMar:9.0},
-    {name:"박기애",dept:"종일보육팀",role:"보조교사",hire:"2018-03-01",total:22,remain:21.0,effMar:10.0},
-    {name:"박서정",dept:"종일보육팀",role:"담임교사",hire:"2018-03-01",total:18,remain:16.0,effMar:7.0},
-    {name:"박정숙",dept:"경영진",role:"원장",hire:"2022-09-01",total:16,remain:0.0,effMar:0.0},
-    {name:"박초롱",dept:"종일보육팀",role:"담임교사",hire:"2022-03-01",total:16,remain:14.0,effMar:6.0},
-    {name:"백장미",dept:"종일보육팀",role:"담임교사",hire:"2021-03-01",total:17,remain:12.5,effMar:4.0},
-    {name:"변아진",dept:"방과후보육팀",role:"담임교사",hire:"2012-08-01",total:22.5,remain:8.5,effMar:10.5},
-    {name:"송태헌",dept:"방과후보육팀",role:"담임교사",hire:"2016-03-01",total:19,remain:18.0,effMar:8.5},
-    {name:"유주환",dept:"종일보육팀",role:"담임교사",hire:"2026-03-01",total:12.5,remain:12.0,effMar:6.0},
-    {name:"윤아름",dept:"방과후보육팀",role:"담임교사",hire:"2026-03-01",total:13,remain:13.0,effMar:6.5},
-    {name:"윤창식",dept:"운영지원팀",role:"운전원",hire:"2021-05-01",total:16,remain:0.0,effMar:5.5},
-    {name:"윤혜정",dept:"종일보육팀",role:"보조교사",hire:"2023-09-01",total:14,remain:5.0,effMar:5.0},
-    {name:"이미화",dept:"치료팀",role:"치료사",hire:"2007-03-01",total:25,remain:23.5,effMar:11.0},
-    {name:"이숙현",dept:"종일보육팀",role:"보조교사",hire:"2025-11-05",total:14,remain:9.0,effMar:6.5},
-    {name:"이슬아",dept:"종일보육팀",role:"담임교사",hire:"2016-03-01",total:19,remain:18.0,effMar:8.5},
-    {name:"이효선",dept:"종일보육팀",role:"담임교사",hire:"2024-12-01",total:16.5,remain:9.5,effMar:5.5},
-    {name:"임정연",dept:"종일보육팀",role:"담임교사",hire:"2008-03-01",total:23,remain:22.0,effMar:10.5},
-    {name:"임주현",dept:"치료팀",role:"치료사",hire:"2025-09-01",total:12,remain:3.0,effMar:3.0},
-    {name:"전나인",dept:"치료팀",role:"치료사",hire:"2019-03-01",total:18,remain:17.0,effMar:8.0},
-    {name:"정다송",dept:"방과후보육팀",role:"담임교사",hire:"2026-03-01",total:13,remain:13.0,effMar:6.5},
-    {name:"정인애",dept:"방과후보육팀",role:"담임교사",hire:"2014-05-15",total:21.5,remain:1.5,effMar:8.0},
-    {name:"조명원",dept:"종일보육팀",role:"보조교사",hire:"2023-03-20",total:16,remain:16.0,effMar:8.0},
-    {name:"조현아",dept:"종일보육팀",role:"담임교사",hire:"2023-03-01",total:16,remain:16.0,effMar:8.0},
-    {name:"주은아",dept:"종일보육팀",role:"보조교사",hire:"2024-03-11",total:15,remain:14.0,effMar:6.5},
-    {name:"천은주",dept:"종일보육팀",role:"담임교사",hire:"2025-03-01",total:13.5,remain:13.0,effMar:6.0},
-    {name:"표영민",dept:"치료팀",role:"치료사",hire:"2017-03-01",total:19,remain:18.0,effMar:8.5},
-    {name:"황선하",dept:"종일보육팀",role:"담임교사",hire:"2011-03-01",total:21,remain:20.0,effMar:9.5},
-  ]
+    {name:"강수지",dept:"종일보육팀",role:"담임교사",hire:"2021-02-01",cycleEnd:"2027-01-31",total:18,remain:5.5,effMar:5.5},
+    {name:"권다애",dept:"종일보육팀",role:"치료사",hire:"2020-03-05",cycleEnd:"2027-03-04",total:18,remain:5.5,effMar:5.5},
+    {name:"김보라",dept:"종일보육팀",role:"담임교사",hire:"2025-03-01",cycleEnd:"2027-02-28",total:15,remain:7.0,effMar:7.0},
+    {name:"김애리",dept:"치료팀",role:"치료사",hire:"2026-06-01",cycleEnd:"2027-05-31",total:12,remain:8.5,effMar:4.0},
+    {name:"김용석",dept:"경영진",role:"대표",hire:"2020-09-01",cycleEnd:"2027-08-31",total:17,remain:17.0,effMar:5.5},
+    {name:"김하민",dept:"종일보육팀",role:"담임교사",hire:"2026-03-01",cycleEnd:"2027-02-28",total:14,remain:6.0,effMar:6.0},
+    {name:"마미선",dept:"방과후보육팀",role:"담임교사",hire:"2026-06-01",cycleEnd:"2027-05-31",total:14,remain:3.5,effMar:1.5},
+    {name:"마호진",dept:"방과후보육팀",role:"담임교사",hire:"2020-03-01",cycleEnd:"2027-02-28",total:16.5,remain:5.5,effMar:5.5},
+    {name:"박규리",dept:"치료팀",role:"치료사",hire:"2024-08-01",cycleEnd:"2027-07-31",total:15,remain:12.5,effMar:4.5},
+    {name:"박기애",dept:"종일보육팀",role:"보조교사",hire:"2018-03-01",cycleEnd:"2027-02-28",total:22,remain:9.0,effMar:9.0},
+    {name:"박윤아",dept:"치료팀",role:"치료사",hire:"2026-07-01",cycleEnd:"2027-06-30",total:12,remain:6.5,effMar:3.0},
+    {name:"박초롱",dept:"종일보육팀",role:"담임교사",hire:"2022-03-01",cycleEnd:"2027-02-28",total:17,remain:5.0,effMar:5.0},
+    {name:"백장미",dept:"종일보육팀",role:"담임교사",hire:"2021-03-01",cycleEnd:"2027-02-28",total:19.5,remain:4.5,effMar:4.5},
+    {name:"변아진",dept:"종일보육팀",role:"담임교사",hire:"2012-08-01",cycleEnd:"2027-07-31",total:22,remain:18.5,effMar:7.0},
+    {name:"송태헌",dept:"방과후보육팀",role:"담임교사",hire:"2016-03-01",cycleEnd:"2027-02-28",total:19,remain:5.5,effMar:5.5},
+    {name:"유주환",dept:"종일보육팀",role:"담임교사",hire:"2026-03-01",cycleEnd:"2027-02-28",total:13.5,remain:4.5,effMar:4.5},
+    {name:"윤창식",dept:"운영지원팀",role:"운전원",hire:"2021-05-01",cycleEnd:"2027-04-30",total:17,remain:9.0,effMar:5.5},
+    {name:"윤혜정",dept:"종일보육팀",role:"보조교사",hire:"2023-09-01",cycleEnd:"2027-08-31",total:16,remain:15.0,effMar:5.0},
+    {name:"이미화",dept:"치료팀",role:"치료사",hire:"2007-03-01",cycleEnd:"2027-02-28",total:25,remain:9.5,effMar:9.5},
+    {name:"이숙현",dept:"종일보육팀",role:"보조교사",hire:"2025-11-05",cycleEnd:"2027-11-04",total:15,remain:14.0,effMar:3.5},
+    {name:"이슬아",dept:"종일보육팀",role:"담임교사",hire:"2016-03-01",cycleEnd:"2027-02-28",total:21.5,remain:6.0,effMar:6.0},
+    {name:"이효선",dept:"종일보육팀",role:"담임교사",hire:"2024-12-01",cycleEnd:"2027-11-30",total:15,remain:15.0,effMar:3.5},
+    {name:"임정연",dept:"종일보육팀",role:"담임교사",hire:"2008-03-01",cycleEnd:"2027-02-28",total:25,remain:8.0,effMar:8.0},
+    {name:"전나인",dept:"종일보육팀",role:"치료사",hire:"2019-03-01",cycleEnd:"2027-02-28",total:18,remain:4.0,effMar:4.0},
+    {name:"정다송",dept:"방과후보육팀",role:"담임교사",hire:"2026-03-01",cycleEnd:"2027-02-28",total:13,remain:6.5,effMar:6.5},
+    {name:"정인애",dept:"방과후보육팀",role:"담임교사",hire:"2014-05-15",cycleEnd:"2027-05-14",total:20.5,remain:0.5,effMar:0.5},
+    {name:"조명원",dept:"종일보육팀",role:"보조교사",hire:"2023-03-20",cycleEnd:"2027-03-19",total:17,remain:8.0,effMar:6.5},
+    {name:"조현아",dept:"종일보육팀",role:"담임교사",hire:"2023-03-01",cycleEnd:"2027-02-28",total:17,remain:5.5,effMar:5.5},
+    {name:"주은아",dept:"종일보육팀",role:"보조교사",hire:"2024-03-11",cycleEnd:"2027-03-10",total:15,remain:4.5,effMar:4.0},
+    {name:"황선하",dept:"종일보육팀",role:"담임교사",hire:"2011-03-01",cycleEnd:"2027-02-28",total:23.5,remain:7.0,effMar:7.0},
+  ],
 };
 
 // 조사 기간 (month: 0-indexed)
-const SEASON_CFG={start:new Date(2026,2,1),end:new Date(2026,7,31),calY:2026,calM:2,label:'3월 조사(3~8월)'};
+const SEASON_CFG={start:new Date(2026,11,1),end:new Date(2027,1,28),calY:2026,calM:11,label:'12월 조사(12~2월)'};
 const DAYS_KR=['일','월','화','수','목','금','토'];
 const MON_KR=['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
 
-const SEASON='mar';
-let S={inst:'',teacher:null,sel:{},cy:2026,cm:2,mode:'full'};
+const SEASON='dec';
+let S={inst:'',teacher:null,sel:{},cy:2026,cm:11,mode:'full'};
 
 
 function goTo(n){
@@ -370,9 +364,9 @@ function onTeacherChange(){
   if(!t)return;
   S.teacher=t;
   const eff=t.effMar;
-  const periodStr='3월 ~ 8월';
+  const periodStr='12월 ~ 2월';
   document.getElementById('iDept').textContent=`${t.dept} · ${t.role}`;
-  document.getElementById('iStart').textContent=t.hire||'-';
+  document.getElementById('iStart').textContent=t.cycleEnd?`~ ${t.cycleEnd}`:(t.hire||'-');
   document.getElementById('iTotal').textContent=`${t.total}일 / 잔여 ${t.remain}일`;
   document.getElementById('iMonthly').textContent=(t.total/12).toFixed(2)+'일/월';
   document.getElementById('iPeriod').textContent=periodStr;
@@ -504,7 +498,7 @@ function buildResult(){
   const used=getTotal();
   const eff=t.effMar;
   const diff=used-eff;
-  document.getElementById('rTitle').textContent=`${t.name} 선생님 연차 사용 계획 (3월 조사)`;
+  document.getElementById('rTitle').textContent=`${t.name} 선생님 연차 사용 계획 (12월 조사)`;
   document.getElementById('rTotal').textContent=t.total+'일';
   const ue=document.getElementById('rUsed');
   ue.textContent=used.toFixed(1)+'일';
@@ -538,20 +532,20 @@ async function submitPlan(){
     if(sv.full)items.push({날짜:k,종류:'종일',일수:1.0});
     else{if(sv.am)items.push({날짜:k,종류:'오전반차',일수:0.5});if(sv.pm)items.push({날짜:k,종류:'오후반차',일수:0.5});}
   });
-  const payload={기관:S.inst,이름:t.name,소속:t.dept,직위:t.role,조사회차:'3월 조사(3~8월)',부여연차:t.total,잔여연차:t.remain,권장사용일수:eff,계획사용일수:used,제출일시:new Date().toISOString(),날짜목록:items};
+  const payload={기관:S.inst,이름:t.name,소속:t.dept,직위:t.role,조사회차:SEASON_CFG.label,부여연차:t.total,잔여연차:t.remain,권장사용일수:eff,계획사용일수:used,제출일시:new Date().toISOString(),날짜목록:items};
   const showDone=()=>{
     document.getElementById('savedDot').style.display='inline-block';
     document.getElementById('doneTitle').textContent=`${t.name} 선생님, 제출 완료!`;
-    document.getElementById('doneSub').innerHTML=`<b>${S.inst}</b> · 3월 조사(3~8월)<br>계획 사용 <b>${used.toFixed(1)}일</b> (잔여 ${t.remain}일 중)<br><br>연차 사용 계획이 성공적으로 저장되었습니다.`;
+    document.getElementById('doneSub').innerHTML=`<b>${S.inst}</b> · ${SEASON_CFG.label}<br>계획 사용 <b>${used.toFixed(1)}일</b> (잔여 ${t.remain}일 중)<br><br>연차 사용 계획이 성공적으로 저장되었습니다.`;
     goTo(4);[1,2,3].forEach(i=>document.getElementById('sd'+i).className='sd done');
   };
   if(!db){console.log('저장(미설정):',payload);showDone();return;}
-  try{const key=`${S.inst}_${t.name}_${SEASON}`;await db.ref(`연차계획_mar/${key}`).set(payload);showDone();}
+  try{const key=`${S.inst}_${t.name}_${SEASON}`;await db.ref(`연차계획_dec/${key}`).set(payload);showDone();}
   catch(e){console.error(e);toast('저장 오류: '+e.message);}
 }
 
 function resetAll(){
-  S={inst:'',teacher:null,sel:{},cy:2026,cm:2,mode:'full'};
+  S={inst:'',teacher:null,sel:{},cy:2026,cm:11,mode:'full'};
   document.getElementById('selInst').value='';
   document.getElementById('selTeacher').innerHTML='<option value="">먼저 기관을 선택하세요</option>';
   document.getElementById('selTeacher').disabled=true;
